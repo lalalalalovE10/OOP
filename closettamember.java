@@ -1,6 +1,12 @@
+
 package com.mycompany.closetta;
 
-public class closettamember {
+import java.io.Serializable;
+
+public class closettamember implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
     private final String id;
     private final String nama;
 
@@ -18,7 +24,8 @@ public class closettamember {
     }
 
     public void tampilkanInfo() {
-        System.out.println("ID Anggota: " + id
-                + " | Nama: " + nama);
+        System.out.println(
+            "ID Anggota: " + id + " | Nama: " + nama
+        );
     }
 }

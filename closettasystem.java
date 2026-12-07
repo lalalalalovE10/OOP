@@ -1,16 +1,29 @@
+
 package com.mycompany.closetta;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Scanner;
 
 public class closettasystem {
-    private wardrobespace ruangWardrobe;
-    private ArrayList<FashionItem> wardrobe;
-    private HashMap<String, closettamember> dataAnggota;
+
+    private final wardrobespace ruangWardrobe;
+    private final ArrayList<FashionItem> wardrobe;
+    private final HashMap<String, closettamember> dataAnggota;
 
     public closettasystem() {
-        this.ruangWardrobe = new wardrobespace("CLOSETTA Personal Wardrobe", 100);
+        this.ruangWardrobe =
+                new wardrobespace("CLOSETTA Personal Wardrobe", 50);
+
         this.wardrobe = new ArrayList<>();
         this.dataAnggota = new HashMap<>();
     }
@@ -22,22 +35,30 @@ public class closettasystem {
 
     public void tambahItem(FashionItem item) {
         if (item == null) {
-            System.out.println("Item tidak valid.");
+            System.out.println(
+                    "Item tidak valid dan tidak dapat ditambahkan.");
             return;
         }
 
         if (cariItemById(item.getId()) != null) {
-            System.out.println("ID item sudah digunakan.");
+            System.out.println(
+                    "Item gagal ditambahkan: ID sudah digunakan.");
             return;
         }
 
         wardrobe.add(item);
-        System.out.println("Item " + item.getNama()
-                + " berhasil ditambahkan.");
+
+        System.out.println(
+                "Item " + item.getNama() + " berhasil ditambahkan.");
+
+        catatLogAktivitas(
+                "Item ditambahkan: "
+                + item.getId() + " - " + item.getNama());
     }
 
     public void lihatSemuaItem() {
-        System.out.println("\n--- Daftar Item Wardrobe ---");
+        System.out.println(
+                "\n--- Daftar Item Wardrobe (Aggregation) ---");
 
         if (wardrobe.isEmpty()) {
             System.out.println("Wardrobe masih kosong.");
@@ -58,7 +79,8 @@ public class closettasystem {
         }
 
         for (FashionItem item : wardrobe) {
-            if (item.getId().equalsIgnoreCase(kataKunci) || item.getNama().equalsIgnoreCase(kataKunci)) {
+            if (item.getId().equalsIgnoreCase(kataKunci)
+                    || item.getNama().equalsIgnoreCase(kataKunci)) {
                 return item;
             }
         }
@@ -87,12 +109,20 @@ public class closettasystem {
         }
 
         if (dataAnggota.containsKey(anggota.getId())) {
-            System.out.println("ID anggota sudah digunakan.");
+            System.out.println(
+                    "Anggota gagal ditambahkan: ID sudah digunakan.");
             return;
         }
 
         dataAnggota.put(anggota.getId(), anggota);
-        System.out.println("Anggota " + anggota.getNama() + " berhasil ditambahkan.");
+
+        System.out.println(
+                "Anggota " + anggota.getNama()
+                + " berhasil ditambahkan.");
+
+        catatLogAktivitas(
+                "Anggota ditambahkan: "
+                + anggota.getId() + " - " + anggota.getNama());
     }
 
     public closettamember cariAnggota(String id) {
@@ -104,21 +134,149 @@ public class closettasystem {
     }
 
     public void lihatSemuaAnggota() {
-        System.out.println("\n--- Daftar Anggota ---");
+        System.out.println("\n--- Daftar Anggota (Aggregation) ---");
 
         if (dataAnggota.isEmpty()) {
             System.out.println("Belum ada anggota terdaftar.");
             return;
         }
 
-        for (Map.Entry<String, closettamember> entry : dataAnggota.entrySet()) {
-            System.out.println(entry.getKey() + " -> " + entry.getValue().getNama());
+        for (Map.Entry<String, closettamember> entry
+                : dataAnggota.entrySet()) {
+            System.out.println(
+                    entry.getKey() + " -> "
+                    + entry.getValue().getNama());
         }
 
         System.out.println("Total anggota: " + dataAnggota.size());
     }
 
-    void tambahitem(Bag bag) {
-        throw new UnsupportedOperationException("Belum tersedia."); 
+    public void simpanDataKeFile() {
+        try (ObjectOutputStream output =
+                new ObjectOutputStream(
+                        new FileOutputStream("closetta_data.dat"))) {
+
+            output.writeObject(wardrobe);
+            output.writeObject(dataAnggota);
+
+            System.out.println(
+                    "\nData CLOSETTA berhasil disimpan!");
+            System.out.println(
+                    "Jumlah item tersimpan: " + wardrobe.size());
+            System.out.println(
+                    "Jumlah anggota tersimpan: " + dataAnggota.size());
+            System.out.println(
+                    "Lokasi file: closetta_data.dat");
+
+        } catch (IOException e) {
+            System.out.println(
+                    "Gagal menyimpan data: " + e.getMessage());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public boolean muatDataDariFile() {
+        File file = new File("closetta_data.dat");
+
+        if (!file.exists()) {
+            System.out.println(
+                    "File data belum tersedia. Data awal akan dibuat.");
+            return false;
+        }
+
+        try (ObjectInputStream input =
+                new ObjectInputStream(
+                        new FileInputStream(file))) {
+
+            ArrayList<FashionItem> itemTersimpan =
+                    (ArrayList<FashionItem>) input.readObject();
+
+            HashMap<String, closettamember> anggotaTersimpan =
+                    (HashMap<String, closettamember>) input.readObject();
+
+            wardrobe.clear();
+            wardrobe.addAll(itemTersimpan);
+
+            dataAnggota.clear();
+            dataAnggota.putAll(anggotaTersimpan);
+
+            System.out.println(
+                    "\nData CLOSETTA berhasil dimuat!");
+            System.out.println(
+                    "Jumlah item dimuat: " + wardrobe.size());
+            System.out.println(
+                    "Jumlah anggota dimuat: " + dataAnggota.size());
+
+            return true;
+
+        } catch (IOException | ClassNotFoundException
+                | ClassCastException e) {
+            System.out.println(
+                    "Gagal memuat data: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public void catatLogAktivitas(String aktivitas) {
+        FileWriter penulis = null;
+
+        try {
+            penulis = new FileWriter("log_aktivitas.txt", true);
+            penulis.write(
+                    aktivitas + System.lineSeparator());
+
+        } catch (IOException e) {
+            System.out.println(
+                    "Gagal menulis log: " + e.getMessage());
+
+        } finally {
+            if (penulis != null) {
+                try {
+                    penulis.close();
+                } catch (IOException e) {
+                    System.out.println(
+                            "Gagal menutup file log: "
+                            + e.getMessage());
+                }
+            }
+        }
+    }
+
+    // FILE I/O: membaca isi file log dan menampilkannya ke layar
+    public void bacaLogAktivitas() {
+        File file = new File("log_aktivitas.txt");
+        Scanner pembaca = null;
+
+        System.out.println(
+                "\n=== RIWAYAT AKTIVITAS CLOSETTA ===");
+
+        try {
+            pembaca = new Scanner(file);
+
+            boolean adaIsi = false;
+
+            while (pembaca.hasNextLine()) {
+                System.out.println(pembaca.nextLine());
+                adaIsi = true;
+            }
+
+            if (!adaIsi) {
+                System.out.println(
+                        "File log belum memiliki catatan.");
+            }
+
+        } catch (FileNotFoundException e) {
+            System.out.println(
+                    "File log belum tersedia.");
+
+        } finally {
+            if (pembaca != null) {
+                pembaca.close();
+            }
+        }
+    }
+
+    public int getJumlahItem() {
+        return wardrobe.size();
     }
 }

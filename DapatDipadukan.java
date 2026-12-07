@@ -1,5 +1,7 @@
 package com.mycompany.closetta;
 
 public interface DapatDipadukan {
-    void tampilkanTipsStyling();
+    void padukanOutfit();
+
+    public void tampilkanTipsStyling();
 }
