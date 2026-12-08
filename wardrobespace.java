@@ -27,4 +27,8 @@ public class wardrobespace implements Serializable {
         System.out.println("Kapasitas     : " + kapasitas + " item");
         System.out.println("Status        : Komponen internal closettasystem.");
     }
+
+    void setNamaRuang(String trim) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }
