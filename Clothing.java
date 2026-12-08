@@ -46,6 +46,14 @@ public class Clothing extends FashionItem
             jenisPakaian, ukuran
         );
     }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format(
+            "[CLOTHING] %s | ID: %s | Brand: %s | Warna: %s | Jenis: %s | Ukuran: %s",
+            getNama(), getId(), getBrand(), getWarna(), jenisPakaian, ukuran
+        );
+    }
 
     @Override
     public void gunakanItem() {

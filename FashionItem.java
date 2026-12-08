@@ -76,6 +76,13 @@ public abstract class FashionItem implements Serializable {
             this.id, this.nama, this.brand, this.warna
         );
     }
+    
+    public String getInfoTeks() {
+        return String.format(
+            "[ITEM] ID: %s | Nama: %s | Brand: %s | Warna: %s",
+            this.id, this.nama, this.brand, this.warna
+        );
+    }
 
     public abstract void gunakanItem();
 }

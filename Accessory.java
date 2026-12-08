@@ -45,7 +45,15 @@ public class Accessory extends FashionItem implements DapatDipadukan {
             jenisAksesori, material
         );
     }
-
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format(
+            "[ACCESSORY] %s | ID: %s | Brand: %s | Warna: %s | Jenis: %s | Material: %s",
+            getNama(), getId(), getBrand(), getWarna(), jenisAksesori, material
+        );
+    }
+    
     @Override
     public void gunakanItem() {
         System.out.println(

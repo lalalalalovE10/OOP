@@ -44,6 +44,14 @@ public class Bag extends FashionItem implements DapatDirawat {
             jenisTas, material
         );
     }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format(
+            "[BAG] %s | ID: %s | Brand: %s | Warna: %s | Jenis: %s | Material: %s",
+            getNama(), getId(), getBrand(), getWarna(), jenisTas, material
+        );
+    }
 
     @Override
     public void gunakanItem() {

@@ -1,4 +1,3 @@
-
 package com.mycompany.closetta;
 
 import java.io.File;
@@ -26,6 +25,18 @@ public class closettasystem {
 
         this.wardrobe = new ArrayList<>();
         this.dataAnggota = new HashMap<>();
+    }
+
+    public String getNamaRuang() {
+        return ruangWardrobe.getNamaRuang();
+    }
+
+    public int getKapasitasRuang() {
+        return ruangWardrobe.getKapasitas();
+    }
+
+    public int getJumlahAnggota() {
+        return dataAnggota.size();
     }
 
     public void tampilkanInfoRuang() {
@@ -71,6 +82,50 @@ public class closettasystem {
         }
 
         System.out.println("Total item: " + wardrobe.size());
+    }
+
+    public String getSemuaItemTeks() {
+        if (wardrobe.isEmpty()) {
+            return "Belum ada item yang tersimpan di CLOSETTA.";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < wardrobe.size(); i++) {
+            sb.append(i + 1).append(". ")
+              .append(wardrobe.get(i).getInfoTeks())
+              .append("\n");
+        }
+        return sb.toString();
+    }
+
+    public String cariItemLiveTeks(String kataKunci) {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return getSemuaItemTeks();
+        }
+
+        String kunci = kataKunci.trim().toLowerCase();
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+
+        for (FashionItem item : wardrobe) {
+            boolean cocokNama = item.getNama() != null
+                    && item.getNama().toLowerCase().contains(kunci);
+            boolean cocokId = item.getId() != null
+                    && item.getId().toLowerCase().contains(kunci);
+            boolean cocokBrand = item.getBrand() != null
+                    && item.getBrand().toLowerCase().contains(kunci);
+
+            if (cocokNama || cocokId || cocokBrand) {
+                sb.append(nomor++).append(". ")
+                  .append(item.getInfoTeks())
+                  .append("\n");
+            }
+        }
+
+        if (sb.length() == 0) {
+            return "Tidak ada item yang cocok dengan kata kunci: \"" + kataKunci + "\"";
+        }
+        return sb.toString();
     }
 
     public FashionItem cariItem(String kataKunci) {
@@ -242,7 +297,6 @@ public class closettasystem {
         }
     }
 
-    // FILE I/O: membaca isi file log dan menampilkannya ke layar
     public void bacaLogAktivitas() {
         File file = new File("log_aktivitas.txt");
         Scanner pembaca = null;
