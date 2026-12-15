@@ -1,162 +1,68 @@
-package com.mycompany.closetta;
+package com.mycompany.closetta.model;
 
 import java.io.Serializable;
 import java.time.LocalDate;
 
 public abstract class FashionItem implements Serializable {
-
     private static final long serialVersionUID = 1L;
 
-    private String id;
-    private String nama;
-    private String brand;
-    private String warna;
-    private int tahunBeli = 2025;
-    private String kategori = "Casual";
-    private LocalDate tanggalMasuk;
-    private String catatan = "-";
-    private boolean tersedia = true;
-    private int rating = 0;
+    public static final int TAHUN_MINIMAL = 1900;
+    public static final int TAHUN_MAKSIMAL = 2026;
+    private static final int PANJANG_MINIMAL_NAMA = 2;
 
-    public static int totalItemBerhasilDibuat = 0;
+    protected String nama;
+    protected String brand;
+    protected String warna;
+    protected int tahunProduksi;
+    protected String kategori = "Casual";
+    protected LocalDate tanggalMasuk;
+    protected boolean tersedia = true;
 
-    public FashionItem(String id, String nama, String brand, String warna) {
-        this(id, nama, brand, warna, 2025);
-    }
-
-    public FashionItem(String id, String nama, String brand, String warna, int tahunBeli) {
-        if (tahunBeli < 1900 || tahunBeli > 2026) {
-            throw new IllegalArgumentException("Tahun item harus berada di antara 1900 dan 2026!");
+    public FashionItem(String nama, String brand, String warna, int tahunProduksi) {
+        if (nama == null || nama.isBlank() || nama.trim().length() < PANJANG_MINIMAL_NAMA) {
+            throw new IllegalArgumentException("Nama item minimal " + PANJANG_MINIMAL_NAMA + " karakter.");
         }
-        this.setId(id);
-        this.setNama(nama);
-        this.setBrand(brand);
-        this.setWarna(warna);
-        this.tahunBeli = tahunBeli;
-        totalItemBerhasilDibuat++;
-    }
-
-    public String getId() {
-        return this.id;
-    }
-
-    public void setId(String id) {
-        if (id != null && !id.trim().isEmpty()) {
-            this.id = id.trim();
-        } else {
-            System.out.println("ID tidak boleh kosong!");
+        if (brand == null || brand.isBlank()) {
+            throw new IllegalArgumentException("Brand tidak boleh kosong.");
         }
-    }
-
-    public String getNama() {
-        return this.nama;
-    }
-
-    public void setNama(String nama) {
-        if (nama != null && !nama.trim().isEmpty()) {
-            this.nama = nama.trim();
-        } else {
-            System.out.println("Nama item tidak boleh kosong!");
+        if (warna == null || warna.isBlank()) {
+            throw new IllegalArgumentException("Warna tidak boleh kosong.");
         }
-    }
-
-    public String getBrand() {
-        return this.brand;
-    }
-
-    public void setBrand(String brand) {
-        if (brand != null && !brand.trim().isEmpty()) {
-            this.brand = brand.trim();
-        } else {
-            System.out.println("Brand tidak boleh kosong!");
+        if (tahunProduksi < TAHUN_MINIMAL || tahunProduksi > TAHUN_MAKSIMAL) {
+            throw new IllegalArgumentException(
+                "Tahun produksi harus antara " + TAHUN_MINIMAL + " hingga " + TAHUN_MAKSIMAL + "."
+            );
         }
+        this.nama = nama.trim();
+        this.brand = brand.trim();
+        this.warna = warna.trim();
+        this.tahunProduksi = tahunProduksi;
     }
 
-    public String getWarna() {
-        return this.warna;
-    }
+    public String getNama() { return nama; }
+    public String getBrand() { return brand; }
+    public String getWarna() { return warna; }
+    public int getTahunProduksi() { return tahunProduksi; }
+    public String getKategori() { return (kategori == null || kategori.isBlank()) ? "Casual" : kategori; }
+    public void setKategori(String kategori) { this.kategori = kategori; }
+    public LocalDate getTanggalMasuk() { return tanggalMasuk; }
+    public void setTanggalMasuk(LocalDate tanggalMasuk) { this.tanggalMasuk = tanggalMasuk; }
+    public boolean isTersedia() { return tersedia; }
+    public void setTersedia(boolean tersedia) { this.tersedia = tersedia; }
 
-    public void setWarna(String warna) {
-        if (warna != null && !warna.trim().isEmpty()) {
-            this.warna = warna.trim();
-        } else {
-            System.out.println("Warna tidak boleh kosong!");
-        }
-    }
-
-    public int getTahunBeli() {
-        return tahunBeli;
-    }
-
-    public String getKategori() {
-        return (kategori == null) ? "Casual" : kategori;
-    }
-
-    public void setKategori(String kategori) {
-        this.kategori = (kategori == null || kategori.trim().isEmpty()) ? "Casual" : kategori.trim();
-    }
-
-    public LocalDate getTanggalMasuk() {
-        return tanggalMasuk;
-    }
-
-    public void setTanggalMasuk(LocalDate tanggalMasuk) {
-        this.tanggalMasuk = tanggalMasuk;
-    }
-
-    public String getCatatan() {
-        return (catatan == null || catatan.trim().isEmpty()) ? "-" : catatan.trim();
-    }
-
-    public void setCatatan(String catatan) {
-        this.catatan = catatan;
-    }
-
-    public boolean isTersedia() {
-        return tersedia;
-    }
-
-    public void setTersedia(boolean tersedia) {
-        this.tersedia = tersedia;
-    }
-
-    public int getRating() {
-        return rating;
-    }
-
-    public void beriRating(int bintang) {
-        if (bintang < 1 || bintang > 5) {
-            throw new IllegalArgumentException("Rating harus bernilai 1 sampai 5.");
-        }
-        this.rating = bintang;
-    }
-
-    public void tampilkanInfo() {
-        System.out.printf(
-            "[FASHION ITEM] ID: %-8s | Nama: %-18s | Brand: %-15s | Warna: %-10s%n",
-            this.id, this.nama, this.brand, this.warna
-        );
-    }
+    public abstract String getDetailAtributKhusus();
 
     public String getInfoTeks() {
-        return String.format(
-            "[ITEM] ID: %s | Nama: %s | Brand: %s | Warna: %s",
-            this.id, this.nama, this.brand, this.warna
-        );
+        return String.format("%s | Brand: %s | Warna: %s | Tahun: %d | %s",
+            nama, brand, warna, tahunProduksi, getDetailAtributKhusus());
     }
 
     public String getDetailLengkap() {
         String tgl = (tanggalMasuk != null) ? tanggalMasuk.toString() : "-";
-        String status = tersedia ? "Tersedia untuk dipakai" : "Sedang dipakai / Tidak tersedia";
-        String teksRating = (rating > 0) ? rating + "/5 bintang" : "Belum diberi rating";
+        String status = tersedia ? "Tersedia" : "Sedang Dipinjam / Dipakai";
         return getInfoTeks()
-                + "\nTahun         : " + tahunBeli
-                + "\nKategori      : " + getKategori()
-                + "\nTanggal Masuk: " + tgl
-                + "\nStatus        : " + status
-                + "\nRating        : " + teksRating
-                + "\nCatatan       : " + getCatatan();
+            + "\nKategori      : " + getKategori()
+            + "\nTanggal Masuk : " + tgl
+            + "\nStatus        : " + status;
     }
-
-    public abstract void gunakanItem();
 }

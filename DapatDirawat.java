@@ -1,5 +1,5 @@
-package com.mycompany.closetta;
+package com.mycompany.closetta.model;
 
 public interface DapatDirawat {
-    void rawatItem();
+    String instruksiPerawatan();
 }

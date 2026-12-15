@@ -1,4 +1,4 @@
-package com.mycompany.closetta;
+package com.mycompany.closetta.view;
 
 import java.util.List;
 import java.util.Optional;
@@ -9,7 +9,6 @@ import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.TextInputDialog;
 
 public class DialogHelper {
-
     public static void tampilkanAlert(AlertType tipe, String judul, String header, String pesan) {
         Alert alert = new Alert(tipe);
         alert.setTitle(judul);
@@ -31,16 +30,16 @@ public class DialogHelper {
         return hasil.isPresent() && hasil.get() == ButtonType.OK;
     }
 
-    public static Optional<String> tampilkanInputTeks(String judul, String header, String prompt, String nilaiAwal) {
-        TextInputDialog dialog = new TextInputDialog(nilaiAwal);
+    public static Optional<String> tampilkanInputTeks(String judul, String header, String prompt, String nilaiDefault) {
+        TextInputDialog dialog = new TextInputDialog(nilaiDefault);
         dialog.setTitle(judul);
         dialog.setHeaderText(header);
         dialog.setContentText(prompt);
         return dialog.showAndWait();
     }
 
-    public static <T> Optional<T> tampilkanPilihan(String judul, String header, String prompt, T nilaiAwal, List<T> opsi) {
-        ChoiceDialog<T> dialog = new ChoiceDialog<>(nilaiAwal, opsi);
+    public static <T> Optional<T> tampilkanPilihan(String judul, String header, String prompt, T nilaiDefault, List<T> opsi) {
+        ChoiceDialog<T> dialog = new ChoiceDialog<>(nilaiDefault, opsi);
         dialog.setTitle(judul);
         dialog.setHeaderText(header);
         dialog.setContentText(prompt);

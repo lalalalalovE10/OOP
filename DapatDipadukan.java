@@ -1,7 +1,5 @@
-package com.mycompany.closetta;
+package com.mycompany.closetta.model;
 
 public interface DapatDipadukan {
-    void padukanOutfit();
-
-    public void tampilkanTipsStyling();
+    boolean cocokDipadukanDengan(FashionItem itemLain);
 }
